@@ -11,11 +11,9 @@ import type {
   LookupBarcodeResult,
   ScanType,
 } from "./types";
-import type { OffProduct, ProductCacheSource } from "./openfoodfacts.server";
+import { resolveBarcodeProduct } from "./barcode-flow";
 
 const lookupSchema = z.object({ barcode: z.string().min(4).max(64).regex(/^[0-9A-Za-z\-]+$/) });
-
-type CachedProduct = OffProduct & { cacheSource: ProductCacheSource | string | null };
 
 function normalizeNutrition(value: unknown): { [key: string]: JsonValue } {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
@@ -143,107 +141,35 @@ export const analyzeFood = createServerFn({ method: "POST" })
 
     if (scanType === "barcode") {
       const barcode = data.barcode!;
-      inputData.barcode = barcode;
 
-      const { data: cached } = await supabase
-        .from("products")
-        .select("name,brand,ingredients,nutrition,image_url,source")
-        .eq("barcode", barcode)
-        .maybeSingle();
+      // 3-tier flow (cache → Open Food Facts → AI fallback) extracted to a
+      // pure, unit-tested helper. See barcode-flow.ts + barcode-flow.test.ts.
+      const outcome = await resolveBarcodeProduct(barcode, data.text ?? null, {
+        getCachedProduct: async (bc) => {
+          const { data: cached } = await supabase
+            .from("products")
+            .select("name,brand,ingredients,nutrition,image_url,source")
+            .eq("barcode", bc)
+            .maybeSingle();
+          return cached as never;
+        },
+        fetchOpenFoodFacts,
+        upsertProductCache,
+        aiBarcodeFallback,
+        createMinimalAnalysisResult,
+        estimateBarcodeConfidence,
+        normalizeNutrition,
+      });
 
-      if (cached && Array.isArray(cached.ingredients) && cached.ingredients.length > 0) {
-        const cachedProduct: CachedProduct = {
-          name: cached.name ?? "Unknown product",
-          brand: cached.brand ?? "",
-          ingredients: cached.ingredients,
-          nutrition: normalizeNutrition(cached.nutrition),
-          imageUrl: cached.image_url ?? null,
-          cacheSource: cached.source,
-        };
-        detectedFoodName = cachedProduct.name;
-        ingredients = cachedProduct.ingredients;
-        nutrition = cachedProduct.nutrition;
-        source = "database";
-        isEstimate = cachedProduct.cacheSource === "ai_fallback";
-        confidence = isEstimate ? 0.35 : undefined;
-        missingData = isEstimate ? ["nutrition facts", "exact ingredient list"] : undefined;
-        inputData.source = source;
-        inputData.product = {
-          name: cachedProduct.name,
-          brand: cachedProduct.brand,
-          imageUrl: cachedProduct.imageUrl,
-          source: cachedProduct.cacheSource,
-        };
-      } else {
-        let product: OffProduct | null = null;
-        try {
-          product = await fetchOpenFoodFacts(barcode);
-        } catch {
-          product = null;
-        }
-
-        if (product) {
-          await upsertProductCache(barcode, product);
-          detectedFoodName = product.name;
-          ingredients = product.ingredients;
-          nutrition = product.nutrition;
-          source = "open_food_facts";
-          inputData.source = source;
-          inputData.product = {
-            name: product.name,
-            brand: product.brand,
-            imageUrl: product.imageUrl,
-            source: "open_food_facts",
-          };
-        } else {
-          source = "ai_fallback";
-          isEstimate = true;
-          missingData = ["nutrition facts", "exact ingredient list"];
-          inputData.source = source;
-
-          try {
-            const fallback = await aiBarcodeFallback({
-              barcode,
-              text: data.text ?? null,
-            });
-            confidence = estimateBarcodeConfidence({
-              detectedFoodName: fallback.detectedFoodName,
-              brand: fallback.brand,
-              category: fallback.category,
-              ingredients: fallback.ingredients,
-              hasTextContext: !!data.text,
-            });
-
-            const product: OffProduct = {
-              name: fallback.detectedFoodName ?? "Unknown packaged product",
-              brand: fallback.brand,
-              ingredients: fallback.ingredients,
-              nutrition: {},
-              imageUrl: null,
-            };
-            await upsertProductCache(barcode, product, "ai_fallback");
-
-            detectedFoodName = product.name;
-            ingredients = product.ingredients;
-            nutrition = product.nutrition;
-            inputData.product = {
-              name: product.name,
-              brand: product.brand,
-              imageUrl: product.imageUrl,
-              category: fallback.category,
-              source: "ai_fallback",
-            };
-          } catch {
-            confidence = 0.1;
-            result = createMinimalAnalysisResult({
-              detectedFoodName: `Barcode ${barcode}`,
-              source,
-              confidence,
-              missingData,
-            });
-          }
-        }
-      }
+      detectedFoodName = outcome.detectedFoodName;
+      ingredients = outcome.ingredients;
+      nutrition = outcome.nutrition;
+      source = outcome.source;
+      isEstimate = outcome.isEstimate;
+      confidence = outcome.confidence;
+      missingData = outcome.missingData;
+      result = outcome.result;
+      Object.assign(inputData, outcome.inputData);
     } else if (scanType === "recipe") {
       ingredients = ingredientsFromText(data.text!);
       inputData.text = data.text!;

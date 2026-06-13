@@ -26,23 +26,50 @@ function AuthPage() {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: `${window.location.origin}/home` },
         });
         if (error) throw error;
-        toast.success("Account created — check your email if confirmation is required.");
+        // If email confirmation is ON, signUp returns no session — going to
+        // /home would just bounce back to auth. Only navigate when we have a
+        // live session; otherwise guide the user to confirm + sign in.
+        if (data.session) {
+          navigate({ to: "/home" });
+        } else {
+          toast.success("Account created — check your email to confirm, then sign in.");
+          setMode("signin");
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        navigate({ to: "/home" });
       }
-      navigate({ to: "/home" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Authentication failed");
+      const msg = err instanceof Error ? err.message : "Authentication failed";
+      if (/email not confirmed/i.test(msg)) {
+        toast.error("Your email isn't confirmed yet. Check your inbox, or tap “Resend confirmation”.");
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setLoading(false);
     }
+  }
+
+  async function onResendConfirmation() {
+    if (!email) {
+      toast.error("Enter your email first.");
+      return;
+    }
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/home` },
+    });
+    if (error) toast.error(error.message);
+    else toast.success("Confirmation email resent — check your inbox and spam.");
   }
 
   async function onGoogle() {
@@ -100,6 +127,16 @@ function AuthPage() {
         >
           {mode === "signin" ? "No account? Create one" : "Already have an account? Sign in"}
         </button>
+
+        {mode === "signin" ? (
+          <button
+            type="button"
+            className="mt-2 text-xs text-muted-foreground hover:text-foreground self-center"
+            onClick={onResendConfirmation}
+          >
+            Didn't get the confirmation email? Resend it
+          </button>
+        ) : null}
       </div>
     </MobileFrame>
   );

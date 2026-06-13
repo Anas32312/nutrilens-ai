@@ -1,0 +1,135 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-safe: var(--safe);
+  --color-safe-foreground: var(--safe-foreground);
+  --color-caution: var(--caution);
+  --color-caution-foreground: var(--caution-foreground);
+  --color-unsafe: var(--unsafe);
+  --color-unsafe-foreground: var(--unsafe-foreground);
+  --color-halal: var(--halal);
+  --color-halal-foreground: var(--halal-foreground);
+  --color-haram: var(--haram);
+  --color-haram-foreground: var(--haram-foreground);
+  --color-verify: var(--verify);
+  --color-verify-foreground: var(--verify-foreground);
+  --color-device-bg: var(--device-bg);
+}
+
+:root {
+  --radius: 1rem;
+  --background: oklch(0.99 0.005 150);
+  --foreground: oklch(0.18 0.02 160);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.02 160);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.02 160);
+  --primary: oklch(0.65 0.16 152);
+  --primary-foreground: oklch(0.99 0.005 150);
+  --secondary: oklch(0.96 0.02 150);
+  --secondary-foreground: oklch(0.25 0.05 160);
+  --muted: oklch(0.96 0.01 150);
+  --muted-foreground: oklch(0.5 0.02 160);
+  --accent: oklch(0.94 0.04 150);
+  --accent-foreground: oklch(0.25 0.05 160);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.92 0.01 150);
+  --input: oklch(0.92 0.01 150);
+  --ring: oklch(0.65 0.16 152);
+
+  --safe: oklch(0.72 0.17 150);
+  --safe-foreground: oklch(0.15 0.05 150);
+  --caution: oklch(0.82 0.15 80);
+  --caution-foreground: oklch(0.2 0.05 80);
+  --unsafe: oklch(0.62 0.22 25);
+  --unsafe-foreground: oklch(0.99 0 0);
+
+  --halal: oklch(0.68 0.13 175);
+  --halal-foreground: oklch(0.15 0.05 175);
+  --haram: oklch(0.62 0.22 25);
+  --haram-foreground: oklch(0.99 0 0);
+  --verify: oklch(0.82 0.15 80);
+  --verify-foreground: oklch(0.2 0.05 80);
+
+  --device-bg: oklch(0.93 0.02 150);
+}
+
+.dark {
+  --background: oklch(0.15 0.02 160);
+  --foreground: oklch(0.96 0.01 150);
+  --card: oklch(0.2 0.025 160);
+  --card-foreground: oklch(0.96 0.01 150);
+  --popover: oklch(0.2 0.025 160);
+  --popover-foreground: oklch(0.96 0.01 150);
+  --primary: oklch(0.72 0.16 152);
+  --primary-foreground: oklch(0.15 0.02 160);
+  --secondary: oklch(0.28 0.03 160);
+  --secondary-foreground: oklch(0.96 0.01 150);
+  --muted: oklch(0.25 0.02 160);
+  --muted-foreground: oklch(0.7 0.02 150);
+  --accent: oklch(0.3 0.04 160);
+  --accent-foreground: oklch(0.96 0.01 150);
+  --destructive: oklch(0.65 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.72 0.16 152);
+
+  --safe: oklch(0.72 0.17 150);
+  --safe-foreground: oklch(0.12 0.04 150);
+  --caution: oklch(0.78 0.16 80);
+  --caution-foreground: oklch(0.15 0.05 80);
+  --unsafe: oklch(0.68 0.22 25);
+  --unsafe-foreground: oklch(0.99 0 0);
+
+  --halal: oklch(0.7 0.13 175);
+  --halal-foreground: oklch(0.12 0.04 175);
+  --haram: oklch(0.68 0.22 25);
+  --haram-foreground: oklch(0.99 0 0);
+  --verify: oklch(0.78 0.16 80);
+  --verify-foreground: oklch(0.15 0.05 80);
+
+  --device-bg: oklch(0.1 0.02 160);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-device-bg);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+}

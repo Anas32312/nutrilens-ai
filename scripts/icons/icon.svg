@@ -1,0 +1,24 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22c55e"/>
+      <stop offset="1" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Leaf -->
+  <path d="M168 320 C168 224 248 160 352 160 C352 264 280 336 184 336 C178 336 172 335 168 333 Z"
+        fill="#ffffff" fill-opacity="0.96"/>
+  <!-- Leaf midrib -->
+  <path d="M196 320 C236 286 300 220 340 180" stroke="#16a34a" stroke-width="14"
+        stroke-linecap="round" fill="none" stroke-opacity="0.85"/>
+  <!-- Scan line -->
+  <rect x="120" y="248" width="272" height="20" rx="10" fill="#ffffff"/>
+  <!-- Viewfinder corners -->
+  <g stroke="#ffffff" stroke-width="20" stroke-linecap="round" fill="none" stroke-opacity="0.9">
+    <path d="M120 176 L120 144 Q120 132 132 132 L168 132"/>
+    <path d="M392 176 L392 144 Q392 132 380 132 L344 132"/>
+    <path d="M120 336 L120 368 Q120 380 132 380 L168 380"/>
+    <path d="M392 336 L392 368 Q392 380 380 380 L344 380"/>
+  </g>
+</svg>
